@@ -148,3 +148,27 @@ body{
 
 .fav svg{width:18px;height:18px;fill:none;stroke:#fff}
 .fav.on svg{fill:#fff;stroke:#fff}
+
+/* ---------- language toggle ---------- */
+.brand .titles{flex:1;min-width:0}
+.langbtn{
+  flex:0 0 auto;padding:7px 12px;border-radius:10px;
+  border:1px solid var(--line);background:var(--bg2);color:var(--fg);
+  font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.langbtn:active{background:#243050}
+
+/* ---------- beats + tags ---------- */
+.beats{
+  margin:8px 0 0;font-size:12px;line-height:1.55;color:#ffd0a8;
+  background:rgba(255,138,61,.10);border:1px solid rgba(255,138,61,.35);
+  border-radius:10px;padding:7px 9px;
+}
+.tagrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+.minitag{
+  font-size:10px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:2px 7px;
+  background:var(--bg2);
+}
+.chips-tag .chip{padding:5px 11px;font-size:12px}
+.chips-tag .chip.on{background:#2b2140;border-color:#5a3f7a;color:#e6d8ff}

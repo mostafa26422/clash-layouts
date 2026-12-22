@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<title>خطط كلاش — قواعد واستراتيجيات</title>
-<meta name="description" content="مكتبة قواعد كلاش أوف كلانس مع لينكات نسخ مباشرة، واستراتيجيات هجوم لكل تاون هول.">
+<title>Clash Layouts — bases &amp; attack plans</title>
+<meta name="description" content="Clash of Clans base layouts with copy links, and attack plans for every Town Hall.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,24 +16,26 @@
 <header class="top">
   <div class="brand">
     <span class="logo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z"/><path d="M9 12h6M12 9v6"/></svg></span>
-    <div>
-      <h1>خطط كلاش</h1>
-      <p class="sub">قواعد جاهزة + استراتيجيات هجوم</p>
+    <div class="titles">
+      <h1 id="h1">Clash Layouts</h1>
+      <p class="sub" id="sub">Base layouts + attack plans</p>
     </div>
+    <button class="langbtn" id="langBtn" type="button">العربية</button>
   </div>
 
   <div class="search-wrap">
-    <input id="q" type="search" placeholder="ابحث باسم القاعدة أو صاحب التصميم…" autocomplete="off">
+    <input id="q" type="search" placeholder="Search by base name or creator…" autocomplete="off">
   </div>
 
-  <nav class="chips" id="catChips" aria-label="أقسام القواعد"></nav>
-  <nav class="chips chips-th" id="thChips" aria-label="فلتر التاون هول"></nav>
+  <nav class="chips" id="catChips" aria-label="categories"></nav>
+  <nav class="chips chips-th" id="thChips" aria-label="town hall filter"></nav>
+  <nav class="chips chips-tag" id="tagChips" aria-label="style filter"></nav>
 </header>
 
 <main id="view-bases" class="view">
   <div class="count" id="countBases"></div>
   <div class="grid" id="grid"></div>
-  <p class="empty" id="emptyBases" hidden>مفيش نتايج بالفلتر ده. جرّب قسم تاني أو امسح البحث.</p>
+  <p class="empty" id="emptyBases" hidden></p>
 </main>
 
 <main id="view-strats" class="view" hidden>
@@ -41,19 +46,19 @@
 <main id="view-favs" class="view" hidden>
   <div class="count" id="countFavs"></div>
   <div class="grid" id="favGrid"></div>
-  <p class="empty" id="emptyFavs" hidden>لسه مفيش قواعد في المفضلة. دوس على القلب في أي كارت.</p>
+  <p class="empty" id="emptyFavs" hidden></p>
 </main>
 
 <footer class="foot">
-  <p>الصور والتخطيطات من موقع ClashLy، ومصادر الاستراتيجيات مكتوبة تحت كل استراتيجية.</p>
-  <p class="disclaimer">This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: www.supercell.com/fan-content-policy</p>
-  <p class="tiny">آخر تحديث للبيانات: <span id="updated"></span></p>
+  <p id="foot1"></p>
+  <p class="disclaimer" id="foot2"></p>
+  <p class="tiny"><span id="updatedLabel"></span>: <span id="updated"></span></p>
 </footer>
 
-<nav class="tabbar" aria-label="تنقل">
-  <button class="tab active" data-tab="bases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l3 2 3-4 3 4 3-4 3 4 3-2v13"/><path d="M3 21h18"/></svg>الخطط</button>
-  <button class="tab" data-tab="strats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>الاستراتيجيات</button>
-  <button class="tab" data-tab="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1Z"/></svg>المفضلة</button>
+<nav class="tabbar" aria-label="navigation">
+  <button class="tab active" data-tab="bases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l3 2 3-4 3 4 3-4 3 4 3-2v13"/><path d="M3 21h18"/></svg><span class="tlabel">Bases</span></button>
+  <button class="tab" data-tab="strats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tlabel">Attack plans</span></button>
+  <button class="tab" data-tab="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1Z"/></svg><span class="tlabel">Favorites</span></button>
 </nav>
 
 <script src="data.js"></script>

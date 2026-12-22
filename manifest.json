@@ -1,0 +1,16 @@
+{
+  "name": "Clash Layouts — bases & attack plans",
+  "short_name": "Clash Layouts",
+  "description": "Clash of Clans base layouts with copy links, and attack plans for every Town Hall.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1220",
+  "theme_color": "#0d1220",
+  "lang": "en",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

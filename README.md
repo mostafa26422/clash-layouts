@@ -1,93 +1,115 @@
-# خطط كلاش
+# Clash Layouts
 
-أب بسيط (HTML + CSS + JavaScript، من غير أي build) بيعرض:
+A static site with Clash of Clans base layouts and attack plans. English by default, Arabic with one tap on the button in the header.
 
-- **قواعد كلاش أوف كلانس** مع صورة ووصف وزرار نسخ يفتح اللعبة ويستورد الخطة.
-- **استراتيجيات هجوم** لكل تاون هول: القوات، التعاويذ، قلعة الكلان، الهيروز، وترتيب الهجوم.
-- **مفضلة** محفوظة على جهاز الزائر، وبحث، وفلتر بالتاون هول والقسم.
+Live: https://mostafa26422.github.io/clash-layouts/
 
-الموقع منشور على GitHub Pages من نفس الريبو.
+No build step, no framework, no dependencies. The browser loads `index.html`, `styles.css`, `data.js` and `app.js` as they are, and GitHub Pages serves the folder straight from the `main` branch.
 
 ---
 
-## الملفات
+## Files
 
-| ملف | بيعمل إيه |
+| File | What it is |
 | --- | --- |
-| `index.html` | هيكل الصفحة والتابات |
-| `styles.css` | كل التصميم |
-| `app.js` | المنطق: الفلترة، البحث، المفضلة، الرسم |
-| `data.js` | **كل المحتوى**: القواعد والاستراتيجيات والأقسام |
-| `sprite.jpg` | صورة واحدة فيها ٥٤ صورة قاعدة مرصوصة ٦ × ٩ |
-
-مفيش أي محتوى مكتوب جوه `app.js` أو `index.html`. كل حاجة بتتضاف من `data.js` بس.
+| `index.html` | The page shell. Text that changes with the language is filled in by `app.js`. |
+| `styles.css` | All styling. |
+| `app.js` | The logic: filters, search, favorites, language toggle, tabs. You do not need to touch it to add content. |
+| `data.js` | **All the content.** Every base and every attack plan lives here. |
+| `sprite.jpg` | The base pictures, in one sheet: 6 columns, 400×250 pixels per picture. |
+| `manifest.json` + `icon-192.png` / `icon-512.png` | What makes the site installable on a phone home screen. |
 
 ---
 
-## إزاي تضيف قاعدة
+## The data file, in one minute
 
-1. افتح `data.js` وهتلاقي مصفوفة `bases` جوه `window.COC_DATA`.
-2. ضيف عنصر جديد في آخر المصفوفة بالشكل ده:
+`data.js` sets `window.COC_DATA` with four lists:
+
+```js
+window.COC_DATA = {
+  updated: "2026-12-22",      // shown in the footer
+  defaultLang: "en",          // "en" or "ar"
+  sprite: { cols: 6, rows: 21 },
+  categories: [ ... ],        // the filter chips
+  tags: [ ... ],              // the style filter chips
+  bases: [ ... ],             // every layout
+  strategies: [ ... ]         // every attack plan
+};
+```
+
+Every base and every strategy carries **both languages**, in `en: {}` and `ar: {}`. In-game names stay English in both: troop, spell, hero, equipment and pet names, and the TH/BH levels.
+
+### A base
 
 ```js
 {
-  id: "f20a",                       // أي معرّف فريد، مش بيتكرر
-  name: "فارم TH20 — اسم قصير",
-  th: "TH20",                       // TH19 أو BH10 … إلخ
-  cat: "farming",                   // farming | hybrid | funny | war | cwl | legend | builder
-  desc: "سطرين: القاعدة دي بتحمي إيه وليه مبنية كده.",
+  id: "th19farming0",                       // unique, any text you like
+  th: "TH19",                               // "TH19" or "BH10"
+  cat: "farming",                           // farming | hybrid | funny | war | cwl | legend | builder
+  sprite: 0,                                // which picture in sprite.jpg (0 = first, left to right)
   link: "https://link.clashofclans.com/en?action=OpenLayout&id=...",
-  creator: "اسم صاحب التصميم",
-  copies: "1.2K",                   // اختياري
-  sprite: 54                        // رقم صورة القاعدة في sprite.jpg
+  creator: "XLR8",                          // who made the layout
+  copies: "941",                            // copies at the source when it was checked
+  tags: ["ground", "queenwalk"],            // ids from the tags list
+  en: {
+    name: "TH19 Farming — Storages in the Core",
+    desc: "A square outer wall with every storage stacked in the middle...",
+    beats: "What beats it: ..."             // war and CWL bases only
+  },
+  ar: {
+    name: "فارم TH19 — خزائن في النص",
+    desc: "جدار خارجي مربع، والخزائن متجمعة في وسط القاعدة...",
+    beats: "اللي بيكسرها: ..."
+  }
 }
 ```
 
-3. **اللينك** لازم يكون لينك نسخ حقيقي من اللعبة (بيبدأ بـ `https://link.clashofclans.com` وفيه `action=OpenLayout&id=`). متكتبش لينك من دماغك ومتستخدمش نفس اللينك لقاعدتين.
-4. **الصورة**: كل قاعدة ليها مربع في `sprite.jpg` بترتيب من الشمال لليمين ومن فوق لتحت، بيبدأ من `0`. يعني المربع الأول `sprite: 0`، والتاني `1`، ولما تخلص الصف الأول (٦ صور) تبدأ الصف التاني بـ `6`، وهكذا.
+`tags` ids today: `air` (anti-air), `anti3` (anti 3-star), `dragon` (anti-dragon), `queenwalk` (anti Queen Walk), `hog` (anti-hog), `lalo` (anti LavaLoon), `ground` (anti-ground).
 
-   لو ضفت صورة جديدة، لازم تعيد بناء `sprite.jpg` بنفس المقاس (٦ أعمدة × ٩ صفوف، كل صورة ٤٠٠ × ٢٥٠ بكسل) وتظبط أرقام `sprite` لكل القواعد، أو تزود صف جديد وتغيّر `SPRITE_ROWS` في أول `app.js`.
-
-5. احفظ الملف واعمل commit. خلاص — مفيش كود محتاج يتغير.
-
----
-
-## إزاي تضيف استراتيجية
-
-جوه نفس الملف، مصفوفة `strategies`:
+### A strategy
 
 ```js
 {
-  th: "TH20",
-  title: "اسم الاستراتيجية",
-  style: "جوي",                     // جوي | أرضي | هجين
-  troops: ["16 Balloon", "4 Minion"],      // أعداد بالظبط
-  spells: ["3 Freeze", "2 Rage"],
-  cc: "اللي بيتاخد من قلعة الكلان",
-  heroes: "الهيروز + المعدات + الحيوانات الأليفة",
-  steps: ["الخطوة الأولى", "الخطوة التانية", "..."],
-  source: "اسم المصدر + تاريخه",
-  sourceUrl: "https://..."
+  th: "TH12",
+  title: "Zap Dragons",                     // attack names stay English in both languages
+  armyLink: "https://link.clashofclans.com/?action=CopyArmy&army=...",   // "" = no button shown
+  troops: ["10 Dragon", "9 Balloon"],
+  spells: ["4 Lightning Spell", "2 Earthquake Spell"],
+  en: { style: "Air", cc: "...", heroes: "...", steps: ["...", "..."] },
+  ar: { style: "جوي", cc: "...", heroes: "...", steps: ["...", "..."] },
+  source: "1337Wiki — October 2026 update",
+  sourceUrl: "https://clash-of-clans.1337wiki.com/th12-attack-strategy/"
 }
 ```
 
-قاعدة واحدة: **متكتبش استراتيجية من الذاكرة**. كل أعداد القوات والتعاويذ لازم تكون من مصدر مكتوب تحت الاستراتيجية، ولو مش متأكد من مستوى تاون هول سيبه فاضي أحسن ما تنشر أرقام غلط.
+If `armyLink` is empty the plan still shows the troops and spells as text, and no copy button appears.
 
 ---
 
-## النشر (GitHub Pages)
+## Adding a base
 
-- الموقع ثابت بالكامل: مفيش سيرفر ولا build. أي commit على فرع `main` بينزل مباشرة على:
+1. Take a screenshot of the layout, crop it to 16:10 (for example 400×250) and add it to the end of `sprite.jpg`. The sheet is 6 pictures per row, so picture number 121 goes at column 1 of row 21. Keep the grid, or the pictures will line up wrong.
+2. Update `sprite: { cols: 6, rows: N }` if you added a whole new row.
+3. Copy the layout link from the game (Share → Copy Link) and check that it opens the layout.
+4. Add one object to the `bases` list with the number of the new picture in `sprite`, both languages, and the tags it deserves.
+5. Commit to `main`. Pages rebuilds by itself in a minute or two.
 
-  `https://<اسم-الحساب>.github.io/<اسم-الريبو>/`
+## Adding an attack plan
 
-- الإعدادات: **Settings → Pages → Source: Deploy from a branch → Branch: main / (root)**.
-- بعد أي تعديل، الصفحة بتظهر بعد دقيقة تقريباً. لو شفت نسخة قديمة، اعمل refresh بـ Ctrl+F5.
+1. Add one object to the `strategies` list with the troops, spells, clan castle, heroes and steps in both languages.
+2. Get the copy-army link from the site you took the army from (it starts with `https://link.clashofclans.com/?action=CopyArmy&army=`). Open it once in a phone browser to confirm the game loads the army. If there is no such link, leave `armyLink: ""` and the button will not appear.
+3. Commit to `main`.
 
----
+## How the site deploys
 
-## مصادر المحتوى
+The repository is public and GitHub Pages is set to **Deploy from a branch → `main` → `/ (root)`**. Every commit to `main` is published at https://mostafa26422.github.io/clash-layouts/ within a couple of minutes. No Actions workflow, no build.
 
-- صور وتخطيطات القواعد من [ClashLy](https://clashly.app)، وكل لينك اتأكد إنه بيفتح قبل ما يتحط هنا.
-- استراتيجيات TH13–TH18 من [1337Wiki](https://clash-of-clans.1337wiki.com/)، وTH19 من [CoC-Prime](https://www.coc-prime.com/army-library/th19) (إحصائيات هجمات حقيقية).
-- اللعبة ومحتواها ملك Supercell. المشروع غير رسمي وغير معتمد من Supercell.
+## Language
+
+The button in the header switches between English and Arabic and remembers the choice on the device. It changes the direction of the page (LTR/RTL), all labels, and the base and strategy text. Data for both languages comes from the same entry, so a base without an Arabic `desc` falls back to nothing useful: always fill both.
+
+## Sources and credit
+
+Layouts and pictures come from [Clashly](https://clashly.app). Attack plans are built from 1337Wiki (TH12–TH18), CoC-Prime's army library (TH7–TH11 and TH19) and the copy-army links those pages publish. Each plan shows its source.
+
+This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: www.supercell.com/fan-content-policy

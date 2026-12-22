@@ -1,24 +1,99 @@
-/*  منطق الأب — مفيش أي محتوى هنا. كل البيانات في data.js  */
+/*  App logic. No content here: every base and strategy lives in data.js  */
 (function () {
   const D = window.COC_DATA;
-  const SPRITE_COLS = 6, SPRITE_ROWS = 9;
+  const COLS = (D.sprite && D.sprite.cols) || 6;
+  const ROWS = (D.sprite && D.sprite.rows) || 9;
   const FAV_KEY = "coc_favs_v1";
+  const LANG_KEY = "coc_lang_v1";
+
+  const STR = {
+    en: {
+      title: "Clash Layouts",
+      sub: "Base layouts + attack plans",
+      search: "Search by base name or creator…",
+      all: "All",
+      allLevels: "All levels",
+      allTags: "All styles",
+      bases: "Bases",
+      strats: "Attack plans",
+      favs: "Favorites",
+      empty: "Nothing matches this filter. Try another category or clear the search.",
+      emptyFavs: "No favorites yet. Tap the heart on any base.",
+      copyBase: "Copy base in game",
+      copyArmy: "Copy army in game",
+      troops: "Troops",
+      spells: "Spells",
+      cc: "Clan Castle",
+      heroes: "Heroes, equipment & pets",
+      order: "Attack order",
+      source: "Source",
+      by: "by",
+      copies: "copies",
+      baseCount: (n) => n + (n === 1 ? " base" : " bases"),
+      inCat: (c) => " in " + c,
+      atLevel: (t) => " · " + t,
+      favCount: (n) => n + " saved on this device",
+      stratCount: (n, t) => n + " plans across " + t + " Town Halls",
+      stratGroup: (t) => t + " attack plans",
+      updated: "Data last updated",
+      foot1: "Images and layouts from Clashly. Strategy sources are linked under each plan.",
+      foot2: "This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: www.supercell.com/fan-content-policy",
+      langBtn: "العربية"
+    },
+    ar: {
+      title: "خطط كلاش",
+      sub: "قواعد جاهزة + استراتيجيات هجوم",
+      search: "ابحث باسم القاعدة أو صاحب التصميم…",
+      all: "الكل",
+      allLevels: "كل المستويات",
+      allTags: "كل الأنواع",
+      bases: "الخطط",
+      strats: "الاستراتيجيات",
+      favs: "المفضلة",
+      empty: "مفيش نتايج بالفلتر ده. جرّب قسم تاني أو امسح البحث.",
+      emptyFavs: "لسه مفيش قواعد في المفضلة. دوس على القلب في أي كارت.",
+      copyBase: "نسخ القاعدة في اللعبة",
+      copyArmy: "نسخ الجيش في اللعبة",
+      troops: "القوات",
+      spells: "التعاويذ",
+      cc: "قلعة الكلان",
+      heroes: "الهيروز والمعدات والحيوانات",
+      order: "ترتيب الهجوم",
+      source: "المصدر",
+      by: "بواسطة",
+      copies: "نسخة",
+      baseCount: (n) => n + " قاعدة",
+      inCat: (c) => " في " + c,
+      atLevel: (t) => " — " + t,
+      favCount: (n) => n + " قاعدة في المفضلة (محفوظة على جهازك)",
+      stratCount: (n, t) => n + " استراتيجية لـ" + t + " تاون هول",
+      stratGroup: (t) => "استراتيجيات " + t,
+      updated: "آخر تحديث للبيانات",
+      foot1: "الصور والتخطيطات من موقع Clashly، ومصادر الاستراتيجيات مكتوبة تحت كل استراتيجية.",
+      foot2: "This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: www.supercell.com/fan-content-policy",
+      langBtn: "English"
+    }
+  };
 
   const state = {
     cat: "all",
     th: "all",
+    tag: "all",
     q: "",
     tab: "bases",
+    lang: loadLang(),
     favs: loadFavs()
   };
 
+  function loadLang() {
+    try { return localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "en"; }
+    catch (e) { return "en"; }
+  }
+  function saveLang() { try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {} }
   function loadFavs() {
-    try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); }
-    catch (e) { return []; }
+    try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch (e) { return []; }
   }
-  function saveFavs() {
-    try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favs)); } catch (e) {}
-  }
+  function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favs)); } catch (e) {} }
   function isFav(id) { return state.favs.indexOf(id) !== -1; }
   function toggleFav(id) {
     const i = state.favs.indexOf(id);
@@ -26,9 +101,12 @@
     saveFavs();
   }
 
+  const T = () => STR[state.lang];
+  const isAr = () => state.lang === "ar";
 
-  /* يعزل الكلمات اللاتينية والأرقام جوه النص العربي عشان الاتجاه ميتقلبش */
+  /* wraps latin words and digits in an isolate so mixed Arabic text keeps its direction */
   function rich(text) {
+    if (!isAr()) return String(text);
     return String(text).replace(/[A-Za-z][A-Za-z0-9._+\-×'’]*(?: [A-Za-z0-9._+\-×'’]+)*/g,
       (m) => '\u2066' + m + '\u2069');
   }
@@ -41,22 +119,28 @@
     return n;
   };
 
-  /* ---------- chips ---------- */
   function catName(id) {
     const c = D.categories.find((x) => x.id === id);
-    return c ? c.name : id;
+    return c ? c[state.lang] : id;
+  }
+  function tagName(id) {
+    const t = D.tags.find((x) => x.id === id);
+    return t ? t[state.lang] : id;
+  }
+
+  /* ---------- chips ---------- */
+  function chip(label, on, fn) {
+    const b = el("button", "chip" + (on ? " on" : ""), label);
+    b.onclick = fn;
+    return b;
   }
 
   function renderCatChips() {
     const box = $("catChips");
     box.innerHTML = "";
-    const all = el("button", "chip" + (state.cat === "all" ? " on" : ""), "الكل");
-    all.onclick = () => { state.cat = "all"; state.th = "all"; renderAll(); };
-    box.appendChild(all);
+    box.appendChild(chip(T().all, state.cat === "all", () => { state.cat = "all"; state.th = "all"; renderAll(); }));
     D.categories.forEach((c) => {
-      const b = el("button", "chip" + (state.cat === c.id ? " on" : ""), c.name);
-      b.onclick = () => { state.cat = c.id; state.th = "all"; renderAll(); };
-      box.appendChild(b);
+      box.appendChild(chip(c[state.lang], state.cat === c.id, () => { state.cat = c.id; state.th = "all"; renderAll(); }));
     });
   }
 
@@ -76,14 +160,18 @@
   function renderThChips() {
     const box = $("thChips");
     box.innerHTML = "";
-    const list = thListForCurrentCat();
-    const all = el("button", "chip" + (state.th === "all" ? " on" : ""), "كل المستويات");
-    all.onclick = () => { state.th = "all"; renderAll(); };
-    box.appendChild(all);
-    list.forEach((t) => {
-      const b = el("button", "chip" + (state.th === t ? " on" : ""), t);
-      b.onclick = () => { state.th = t; renderAll(); };
-      box.appendChild(b);
+    box.appendChild(chip(T().allLevels, state.th === "all", () => { state.th = "all"; renderAll(); }));
+    thListForCurrentCat().forEach((t) => {
+      box.appendChild(chip(t, state.th === t, () => { state.th = t; renderAll(); }));
+    });
+  }
+
+  function renderTagChips() {
+    const box = $("tagChips");
+    box.innerHTML = "";
+    box.appendChild(chip(T().allTags, state.tag === "all", () => { state.tag = "all"; renderAll(); }));
+    D.tags.forEach((t) => {
+      box.appendChild(chip(t[state.lang], state.tag === t.id, () => { state.tag = t.id; renderAll(); }));
     });
   }
 
@@ -91,49 +179,63 @@
   function matches(b) {
     if (state.cat !== "all" && b.cat !== state.cat) return false;
     if (state.th !== "all" && b.th !== state.th) return false;
+    if (state.tag !== "all" && (b.tags || []).indexOf(state.tag) === -1) return false;
     if (state.q) {
       const q = state.q.toLowerCase();
-      const hay = (b.name + " " + b.desc + " " + b.creator + " " + b.th + " " + catName(b.cat)).toLowerCase();
+      const L = b[state.lang] || {};
+      const hay = (L.name + " " + L.desc + " " + (L.beats || "") + " " + b.creator + " " + b.th + " " +
+        catName(b.cat) + " " + (b.tags || []).map(tagName).join(" ")).toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
   }
 
   function card(b) {
+    const L = b[state.lang] || b.en;
     const c = el("article", "card");
 
     const thumb = el("div", "thumb");
-    const col = b.sprite % SPRITE_COLS, row = Math.floor(b.sprite / SPRITE_COLS);
+    const col = b.sprite % COLS, row = Math.floor(b.sprite / COLS);
     thumb.style.backgroundImage = "url('sprite.jpg')";
-    thumb.style.backgroundSize = (SPRITE_COLS * 100) + "% " + (SPRITE_ROWS * 100) + "%";
+    thumb.style.backgroundSize = (COLS * 100) + "% " + (ROWS * 100) + "%";
     thumb.style.backgroundPosition =
-      (col / (SPRITE_COLS - 1) * 100) + "% " + (row / (SPRITE_ROWS - 1) * 100) + "%";
+      (col / (COLS - 1) * 100) + "% " + (row / (ROWS - 1) * 100) + "%";
 
-    const badge = el("span", "th-badge", b.th);
     const HEART = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1Z"/></svg>';
     const fav = el("button", "fav" + (isFav(b.id) ? " on" : ""));
     fav.innerHTML = HEART;
-    fav.setAttribute("aria-label", "المفضلة");
+    fav.setAttribute("aria-label", "favorite");
     fav.onclick = (e) => {
       e.stopPropagation();
       toggleFav(b.id);
       fav.className = "fav" + (isFav(b.id) ? " on" : "");
       if (state.tab === "favs") renderFavs();
     };
-    thumb.appendChild(badge);
+    thumb.appendChild(el("span", "th-badge", b.th));
     thumb.appendChild(fav);
 
     const body = el("div", "body");
-    body.appendChild(el("h3", "name", b.name));
-    body.appendChild(el("p", "desc", rich(b.desc)));
+    body.appendChild(el("h3", "name", L.name));
+    body.appendChild(el("p", "desc", rich(L.desc)));
+
+    if (L.beats) {
+      const beats = el("p", "beats", rich(L.beats));
+      body.appendChild(beats);
+    }
 
     const meta = el("p", "meta");
     meta.appendChild(el("span", null, catName(b.cat)));
-    meta.appendChild(el("span", null, "بواسطة " + b.creator));
-    if (b.copies) meta.appendChild(el("span", null, b.copies + " نسخة"));
+    meta.appendChild(el("span", null, T().by + " " + b.creator));
+    if (b.copies) meta.appendChild(el("span", null, b.copies + " " + T().copies));
     body.appendChild(meta);
 
-    const copy = el("a", "copy", "نسخ القاعدة في اللعبة");
+    if ((b.tags || []).length) {
+      const tags = el("p", "tagrow");
+      b.tags.forEach((t) => tags.appendChild(el("span", "minitag", tagName(t))));
+      body.appendChild(tags);
+    }
+
+    const copy = el("a", "copy", T().copyBase);
     copy.href = b.link;
     copy.rel = "noopener";
     copy.onclick = () => {
@@ -152,9 +254,9 @@
     const list = D.bases.filter(matches);
     list.forEach((b) => grid.appendChild(card(b)));
     $("emptyBases").hidden = list.length > 0;
-    $("countBases").textContent = list.length + " قاعدة" +
-      (state.cat === "all" ? "" : " في " + catName(state.cat)) +
-      (state.th === "all" ? "" : " — " + state.th);
+    $("countBases").textContent = T().baseCount(list.length) +
+      (state.cat === "all" ? "" : T().inCat(catName(state.cat))) +
+      (state.th === "all" ? "" : T().atLevel(state.th));
   }
 
   function renderFavs() {
@@ -163,7 +265,7 @@
     const list = D.bases.filter((b) => isFav(b.id));
     list.forEach((b) => grid.appendChild(card(b)));
     $("emptyFavs").hidden = list.length > 0;
-    $("countFavs").textContent = list.length + " قاعدة في المفضلة (محفوظة على جهازك)";
+    $("countFavs").textContent = T().favCount(list.length);
   }
 
   /* ---------- strategies ---------- */
@@ -177,16 +279,17 @@
 
     ths.forEach((th) => {
       const g = el("section", "sgroup");
-      g.appendChild(el("h2", null, "استراتيجيات " + th));
+      g.appendChild(el("h2", null, T().stratGroup(th)));
       byTh[th].forEach((s) => {
+        const L = s[state.lang] || s.en;
         const d = el("details", "strat");
         const sum = el("summary");
         sum.appendChild(el("span", "stitle", s.title));
-        sum.appendChild(el("span", "style", s.style));
+        sum.appendChild(el("span", "style", L.style));
         d.appendChild(sum);
 
         const inner = el("div", "inner");
-        const addBlock = (title, items) => {
+        const addTags = (title, items) => {
           if (!items || !items.length) return;
           const b = el("div", "block");
           b.appendChild(el("h3", null, title));
@@ -195,31 +298,42 @@
           b.appendChild(tags);
           inner.appendChild(b);
         };
-        addBlock("القوات", s.troops);
-        addBlock("التعاويذ", s.spells);
+        addTags(T().troops, s.troops);
+        addTags(T().spells, s.spells);
 
-        if (s.cc) {
+        if (L.cc) {
           const b = el("div", "block");
-          b.appendChild(el("h3", null, "قلعة الكلان"));
-          b.appendChild(el("p", "desc", "\u2068" + s.cc + "\u2069"));
+          b.appendChild(el("h3", null, T().cc));
+          b.appendChild(el("p", "desc", isAr() ? ("\u2068" + L.cc + "\u2069") : L.cc));
           inner.appendChild(b);
         }
-        if (s.heroes) {
+        if (L.heroes) {
           const b = el("div", "block");
-          b.appendChild(el("h3", null, "الهيروز والمعدات والحيوانات"));
-          b.appendChild(el("p", "desc", rich(s.heroes)));
+          b.appendChild(el("h3", null, T().heroes));
+          b.appendChild(el("p", "desc", rich(L.heroes)));
           inner.appendChild(b);
         }
-        if (s.steps && s.steps.length) {
+        if (L.steps && L.steps.length) {
           const b = el("div", "block");
-          b.appendChild(el("h3", null, "ترتيب الهجوم"));
+          b.appendChild(el("h3", null, T().order));
           const ol = el("ol", "steps");
-          s.steps.forEach((st) => ol.appendChild(el("li", null, rich(st))));
+          L.steps.forEach((st) => ol.appendChild(el("li", null, rich(st))));
           b.appendChild(ol);
           inner.appendChild(b);
         }
+
+        if (s.armyLink) {
+          const a = el("a", "copy", T().copyArmy);
+          a.href = s.armyLink;
+          a.rel = "noopener";
+          a.onclick = () => {
+            try { navigator.clipboard && navigator.clipboard.writeText(s.armyLink); } catch (e) {}
+          };
+          inner.appendChild(a);
+        }
+
         const src = el("p", "src");
-        src.appendChild(document.createTextNode("المصدر: "));
+        src.appendChild(document.createTextNode(T().source + ": "));
         if (s.sourceUrl) {
           const a = el("a", null, s.source);
           a.href = s.sourceUrl;
@@ -235,7 +349,7 @@
       });
       box.appendChild(g);
     });
-    $("countStrats").textContent = D.strategies.length + " استراتيجية لـ" + ths.length + " تاون هول";
+    $("countStrats").textContent = T().stratCount(D.strategies.length, ths.length);
   }
 
   /* ---------- tabs ---------- */
@@ -254,7 +368,28 @@
   function renderAll() {
     renderCatChips();
     renderThChips();
+    renderTagChips();
     renderBases();
+  }
+
+  /* ---------- language ---------- */
+  function applyLang() {
+    const ar = isAr();
+    document.documentElement.lang = ar ? "ar" : "en";
+    document.documentElement.dir = ar ? "rtl" : "ltr";
+    document.title = ar ? "خطط كلاش — قواعد واستراتيجيات" : "Clash Layouts — bases & attack plans";
+    $("h1").textContent = T().title;
+    $("sub").textContent = T().sub;
+    $("q").placeholder = T().search;
+    $("langBtn").textContent = T().langBtn;
+    $("foot1").textContent = T().foot1;
+    $("foot2").textContent = T().foot2;
+    $("updatedLabel").textContent = T().updated;
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.querySelector(".tlabel").textContent = T()[t.dataset.tab];
+    });
+    $("emptyBases").textContent = T().empty;
+    $("emptyFavs").textContent = T().emptyFavs;
   }
 
   /* ---------- init ---------- */
@@ -263,10 +398,19 @@
     state.q = e.target.value.trim();
     renderBases();
   });
+  $("langBtn").addEventListener("click", () => {
+    state.lang = isAr() ? "en" : "ar";
+    saveLang();
+    applyLang();
+    renderAll();
+    renderStrats();
+    renderFavs();
+  });
   document.querySelectorAll(".tab").forEach((t) => {
     t.addEventListener("click", () => showTab(t.dataset.tab));
   });
 
+  applyLang();
   renderAll();
   renderStrats();
   renderFavs();
