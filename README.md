@@ -113,3 +113,28 @@ The button in the header switches between English and Arabic and remembers the c
 Layouts and pictures come from [Clashly](https://clashly.app). Attack plans are built from 1337Wiki (TH12–TH18), CoC-Prime's army library (TH7–TH11 and TH19) and the copy-army links those pages publish. Each plan shows its source.
 
 This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: www.supercell.com/fan-content-policy
+
+---
+
+## بالعربي — إزاي تضيف قاعدة أو استراتيجية
+
+كل المحتوى في ملف واحد: `data.js`. مفيش أي كود محتاج تعديل.
+
+**إضافة قاعدة:**
+1. خد صورة القاعدة من اللعبة (أو من موقع المصدر) وقصّها 16:10، مثلاً 400×250.
+2. ضيفها في آخر `sprite.jpg`. الصور بترتيب 6 في الصف، فالصورة رقم 121 تبقى أول واحدة في الصف 21.
+3. لو زوّدت صف جديد، عدّل `sprite: { cols: 6, rows: 22 }`.
+4. انسخ لينك التخطيط من اللعبة (مشاركة → نسخ الرابط) وجرّبه يفتح.
+5. ضيف كائن واحد في `bases` فيه: `id` فريد، `th`، `cat`، رقم الصورة في `sprite`، `link`، `creator`، `copies`، `tags`، وبعدين `en` و`ar` في كل واحد `name` و`desc` (و`beats` لو القاعدة حرب أو دوري).
+6. اعمل commit على `main`، والموقع بيتحدث لوحده في دقيقة أو اتنين.
+
+**إضافة استراتيجية:**
+1. ضيف كائن واحد في `strategies`: `th`، `title`، `armyLink`، `troops`، `spells`، وبعدين `en` و`ar` في كل واحد `style` و`cc` و`heroes` و`steps`.
+2. لينك الجيش بيبدأ بـ `https://link.clashofclans.com/?action=CopyArmy&army=...` وبتجيبه من نفس الصفحة اللي خدت منها الجيش. جرّبه على الموبايل مرة يتأكد إن اللعبة فتحت الجيش. لو مفيش لينك، سيب `armyLink: ""` والزرار مش هيظهر.
+3. المصدر (`source` و`sourceUrl`) مطلوب، عشان أي حد يتأكد من الأرقام.
+
+**مهم:** أسماء القوات والتعاويذ والهيروز والمعدات والحيوانات ومستويات التاون هول بتفضل إنجليزي في اللغتين، زي ما هي في اللعبة.
+
+**النشر:** المستودع عام وGitHub Pages مضبوط على `main` والمجلد `/ (root)`. أي commit على `main` بينشر على https://mostafa26422.github.io/clash-layouts/ في دقيقة أو اتنين، من غير أي build.
+
+**اللغة:** زرار في الهيدر بيحوّل بين الإنجليزي والعربي وبيحفظ الاختيار على الجهاز، وبيغيّر اتجاه الصفحة وكل النصوص.
