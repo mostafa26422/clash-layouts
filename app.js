@@ -193,6 +193,8 @@
   function card(b) {
     const L = b[state.lang] || b.en;
     const c = el("article", "card");
+    c.tabIndex = 0;
+    c.setAttribute("role", "button");
 
     const thumb = el("div", "thumb");
     const col = b.sprite % COLS, row = Math.floor(b.sprite / COLS);
@@ -216,36 +218,21 @@
 
     const body = el("div", "body");
     body.appendChild(el("h3", "name", L.name));
-    body.appendChild(el("p", "desc", rich(L.desc)));
-
-    if (L.beats) {
-      const beats = el("p", "beats", rich(L.beats));
-      body.appendChild(beats);
-    }
-
-    const meta = el("p", "meta");
-    meta.appendChild(el("span", null, catName(b.cat)));
-    meta.appendChild(el("span", null, T().by + " " + b.creator));
-    if (b.copies) meta.appendChild(el("span", null, b.copies + " " + T().copies));
-    body.appendChild(meta);
-
-    if ((b.tags || []).length) {
-      const tags = el("p", "tagrow");
-      b.tags.forEach((t) => tags.appendChild(el("span", "minitag", tagName(t))));
-      body.appendChild(tags);
-    }
-
-    const copy = el("a", "copy", T().copyBase);
-    copy.href = b.link;
-    copy.rel = "noopener";
-    copy.onclick = () => {
-      try { navigator.clipboard && navigator.clipboard.writeText(b.link); } catch (e) {}
-    };
-    body.appendChild(copy);
+    body.appendChild(el("p", "meta oneline", catName(b.cat) + " · " + T().by + " " + b.creator));
 
     c.appendChild(thumb);
     c.appendChild(body);
+    c.onclick = () => openBase(b);
+    c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBase(b); } };
     return c;
+  }
+
+  function spriteStyle(node, index) {
+    const col = index % COLS, row = Math.floor(index / COLS);
+    node.style.backgroundImage = "url('sprite.jpg')";
+    node.style.backgroundSize = (COLS * 100) + "% " + (ROWS * 100) + "%";
+    node.style.backgroundPosition =
+      (col / (COLS - 1) * 100) + "% " + (row / (ROWS - 1) * 100) + "%";
   }
 
   function renderBases() {
@@ -269,6 +256,21 @@
   }
 
   /* ---------- strategies ---------- */
+  function stratCard(s) {
+    const L = s[state.lang] || s.en;
+    const c = el("article", "scard");
+    c.tabIndex = 0;
+    c.setAttribute("role", "button");
+    const head = el("div", "shead");
+    head.appendChild(el("h3", "stitle", s.title));
+    head.appendChild(el("span", "style", L.style));
+    c.appendChild(head);
+    c.appendChild(el("p", "sline", s.troops.slice(0, 3).join(", ") + (s.troops.length > 3 ? "…" : "")));
+    c.onclick = () => openStrat(s);
+    c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStrat(s); } };
+    return c;
+  }
+
   function renderStrats() {
     const box = $("strats");
     box.innerHTML = "";
@@ -280,76 +282,225 @@
     ths.forEach((th) => {
       const g = el("section", "sgroup");
       g.appendChild(el("h2", null, T().stratGroup(th)));
-      byTh[th].forEach((s) => {
-        const L = s[state.lang] || s.en;
-        const d = el("details", "strat");
-        const sum = el("summary");
-        sum.appendChild(el("span", "stitle", s.title));
-        sum.appendChild(el("span", "style", L.style));
-        d.appendChild(sum);
-
-        const inner = el("div", "inner");
-        const addTags = (title, items) => {
-          if (!items || !items.length) return;
-          const b = el("div", "block");
-          b.appendChild(el("h3", null, title));
-          const tags = el("div", "tags");
-          items.forEach((t) => { const tg = el("span", "tag", t); tg.dir = "ltr"; tags.appendChild(tg); });
-          b.appendChild(tags);
-          inner.appendChild(b);
-        };
-        addTags(T().troops, s.troops);
-        addTags(T().spells, s.spells);
-
-        if (L.cc) {
-          const b = el("div", "block");
-          b.appendChild(el("h3", null, T().cc));
-          b.appendChild(el("p", "desc", isAr() ? ("\u2068" + L.cc + "\u2069") : L.cc));
-          inner.appendChild(b);
-        }
-        if (L.heroes) {
-          const b = el("div", "block");
-          b.appendChild(el("h3", null, T().heroes));
-          b.appendChild(el("p", "desc", rich(L.heroes)));
-          inner.appendChild(b);
-        }
-        if (L.steps && L.steps.length) {
-          const b = el("div", "block");
-          b.appendChild(el("h3", null, T().order));
-          const ol = el("ol", "steps");
-          L.steps.forEach((st) => ol.appendChild(el("li", null, rich(st))));
-          b.appendChild(ol);
-          inner.appendChild(b);
-        }
-
-        if (s.armyLink) {
-          const a = el("a", "copy", T().copyArmy);
-          a.href = s.armyLink;
-          a.rel = "noopener";
-          a.onclick = () => {
-            try { navigator.clipboard && navigator.clipboard.writeText(s.armyLink); } catch (e) {}
-          };
-          inner.appendChild(a);
-        }
-
-        const src = el("p", "src");
-        src.appendChild(document.createTextNode(T().source + ": "));
-        if (s.sourceUrl) {
-          const a = el("a", null, s.source);
-          a.href = s.sourceUrl;
-          a.target = "_blank";
-          a.rel = "noopener";
-          src.appendChild(a);
-        } else {
-          src.appendChild(document.createTextNode(s.source || "—"));
-        }
-        inner.appendChild(src);
-        d.appendChild(inner);
-        g.appendChild(d);
-      });
+      byTh[th].forEach((s) => g.appendChild(stratCard(s)));
       box.appendChild(g);
     });
     $("countStrats").textContent = T().stratCount(D.strategies.length, ths.length);
+  }
+
+  /* ---------- detail sheet ---------- */
+  function sheetNode() {
+    let sh = $("sheet");
+    if (!sh) {
+      sh = el("div", "sheet");
+      sh.id = "sheet";
+      sh.innerHTML = '<div class="sheet-backdrop"></div><div class="sheet-panel" role="dialog" aria-modal="true">' +
+        '<button class="sheet-close" aria-label="close">×</button><div class="sheet-body"></div></div>';
+      document.body.appendChild(sh);
+      sh.querySelector(".sheet-backdrop").onclick = closeSheet;
+      sh.querySelector(".sheet-close").onclick = closeSheet;
+    }
+    return sh;
+  }
+
+  function openSheet(build) {
+    const sh = sheetNode();
+    const body = sh.querySelector(".sheet-body");
+    body.innerHTML = "";
+    build(body);
+    sh.classList.add("open");
+    document.body.classList.add("locked");
+    sh.querySelector(".sheet-panel").scrollTop = 0;
+  }
+
+  function closeSheet() {
+    const sh = $("sheet");
+    if (!sh) return;
+    sh.classList.remove("open");
+    document.body.classList.remove("locked");
+  }
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+  function zoomable(index) {
+    const wrap = el("div", "zoomer");
+    const img = el("div", "zoomimg");
+    spriteStyle(img, index);
+    wrap.appendChild(img);
+    wrap.appendChild(el("span", "zoomhint", isAr() ? "دوس للتكبير · اسحب للتحريك" : "Tap to zoom · drag to pan"));
+
+    let scale = 1, tx = 0, ty = 0, startDist = 0, startScale = 1, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+
+    const apply = () => {
+      img.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
+      wrap.classList.toggle("is-zoomed", scale > 1.02);
+    };
+    const clamp = () => {
+      const r = wrap.getBoundingClientRect();
+      const maxX = (r.width * (scale - 1)) / 2, maxY = (r.height * (scale - 1)) / 2;
+      tx = Math.max(-maxX, Math.min(maxX, tx));
+      ty = Math.max(-maxY, Math.min(maxY, ty));
+    };
+    const setScale = (v, cx, cy) => {
+      const r = wrap.getBoundingClientRect();
+      const next = Math.max(1, Math.min(4, v));
+      if (cx != null) {
+        const px = cx - r.left - r.width / 2, py = cy - r.top - r.height / 2;
+        tx = tx - px * (next / scale - 1);
+        ty = ty - py * (next / scale - 1);
+      }
+      scale = next;
+      if (scale <= 1.02) { scale = 1; tx = 0; ty = 0; }
+      clamp();
+      apply();
+    };
+
+    wrap.addEventListener("click", (e) => {
+      if (wrap.dataset.moved === "1") { wrap.dataset.moved = "0"; return; }
+      if (scale > 1.02) setScale(1); else setScale(2.2, e.clientX, e.clientY);
+    });
+    wrap.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        startScale = scale;
+      } else if (e.touches.length === 1 && scale > 1.02) {
+        dragging = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; ox = tx; oy = ty;
+      }
+    }, { passive: true });
+    wrap.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && startDist) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        setScale(startScale * (d / startDist), cx, cy);
+        wrap.dataset.moved = "1";
+        if (e.cancelable) e.preventDefault();
+      } else if (dragging && e.touches.length === 1) {
+        tx = ox + (e.touches[0].clientX - sx);
+        ty = oy + (e.touches[0].clientY - sy);
+        clamp(); apply();
+        wrap.dataset.moved = "1";
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    wrap.addEventListener("touchend", () => { dragging = false; startDist = 0; });
+    return wrap;
+  }
+
+  function openBase(b) {
+    const L = b[state.lang] || b.en;
+    openSheet((body) => {
+      body.appendChild(zoomable(b.sprite));
+
+      const head = el("div", "dhead");
+      const h = el("h2", "dtitle", L.name);
+      head.appendChild(h);
+      const HEART = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1Z"/></svg>';
+      const fav = el("button", "fav big" + (isFav(b.id) ? " on" : ""));
+      fav.innerHTML = HEART;
+      fav.setAttribute("aria-label", "favorite");
+      fav.onclick = () => {
+        toggleFav(b.id);
+        fav.className = "fav big" + (isFav(b.id) ? " on" : "");
+        renderBases();
+        if (state.tab === "favs") renderFavs();
+      };
+      head.appendChild(fav);
+      body.appendChild(head);
+
+      const meta = el("p", "meta");
+      meta.appendChild(el("span", "th-pill", b.th));
+      meta.appendChild(el("span", null, catName(b.cat)));
+      meta.appendChild(el("span", null, T().by + " " + b.creator));
+      if (b.copies) meta.appendChild(el("span", null, b.copies + " " + T().copies));
+      body.appendChild(meta);
+
+      if ((b.tags || []).length) {
+        const tags = el("p", "tagrow");
+        b.tags.forEach((t) => tags.appendChild(el("span", "minitag", tagName(t))));
+        body.appendChild(tags);
+      }
+
+      body.appendChild(el("p", "ddesc", rich(L.desc)));
+
+      if (L.beats) body.appendChild(el("p", "beats", rich(L.beats)));
+
+      const copy = el("a", "copy", T().copyBase);
+      copy.href = b.link;
+      copy.rel = "noopener";
+      copy.onclick = () => {
+        try { navigator.clipboard && navigator.clipboard.writeText(b.link); } catch (e) {}
+      };
+      body.appendChild(copy);
+    });
+  }
+
+  function openStrat(s) {
+    const L = s[state.lang] || s.en;
+    openSheet((body) => {
+      const head = el("div", "dhead");
+      head.appendChild(el("h2", "dtitle", s.title));
+      body.appendChild(head);
+
+      const meta = el("p", "meta");
+      meta.appendChild(el("span", "th-pill", s.th));
+      meta.appendChild(el("span", null, L.style));
+      body.appendChild(meta);
+
+      const addTags = (title, items) => {
+        if (!items || !items.length) return;
+        const b = el("div", "block");
+        b.appendChild(el("h3", null, title));
+        const tags = el("div", "tags");
+        items.forEach((t) => { const tg = el("span", "tag", t); tg.dir = "ltr"; tags.appendChild(tg); });
+        b.appendChild(tags);
+        body.appendChild(b);
+      };
+      addTags(T().troops, s.troops);
+      addTags(T().spells, s.spells);
+
+      if (L.cc) {
+        const b = el("div", "block");
+        b.appendChild(el("h3", null, T().cc));
+        b.appendChild(el("p", "desc", isAr() ? ("\u2068" + L.cc + "\u2069") : L.cc));
+        body.appendChild(b);
+      }
+      if (L.heroes) {
+        const b = el("div", "block");
+        b.appendChild(el("h3", null, T().heroes));
+        b.appendChild(el("p", "desc", rich(L.heroes)));
+        body.appendChild(b);
+      }
+      if (L.steps && L.steps.length) {
+        const b = el("div", "block");
+        b.appendChild(el("h3", null, T().order));
+        const ol = el("ol", "steps");
+        L.steps.forEach((st) => ol.appendChild(el("li", null, rich(st))));
+        b.appendChild(ol);
+        body.appendChild(b);
+      }
+      if (s.armyLink) {
+        const a = el("a", "copy", T().copyArmy);
+        a.href = s.armyLink;
+        a.rel = "noopener";
+        a.onclick = () => {
+          try { navigator.clipboard && navigator.clipboard.writeText(s.armyLink); } catch (e) {}
+        };
+        body.appendChild(a);
+      }
+      const src = el("p", "src");
+      src.appendChild(document.createTextNode(T().source + ": "));
+      if (s.sourceUrl) {
+        const a = el("a", null, s.source);
+        a.href = s.sourceUrl;
+        a.target = "_blank";
+        a.rel = "noopener";
+        src.appendChild(a);
+      } else {
+        src.appendChild(document.createTextNode(s.source || "—"));
+      }
+      body.appendChild(src);
+    });
   }
 
   /* ---------- tabs ---------- */
