@@ -322,10 +322,18 @@
 
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
-  function zoomable(index) {
+  function zoomable(b) {
     const wrap = el("div", "zoomer");
-    const img = el("div", "zoomimg");
-    spriteStyle(img, index);
+    const img = el("img", "zoomimg");
+    img.alt = (b[state.lang] || b.en).name;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.style.backgroundImage = "url('sprite.jpg')";
+    img.style.backgroundSize = (COLS * 100) + "% " + (ROWS * 100) + "%";
+    const col = b.sprite % COLS, row = Math.floor(b.sprite / COLS);
+    img.style.backgroundPosition = (col / (COLS - 1) * 100) + "% " + (row / (ROWS - 1) * 100) + "%";
+    img.src = b.img || "";
     wrap.appendChild(img);
     wrap.appendChild(el("span", "zoomhint", isAr() ? "دوس للتكبير · اسحب للتحريك" : "Tap to zoom · drag to pan"));
 
@@ -390,7 +398,7 @@
   function openBase(b) {
     const L = b[state.lang] || b.en;
     openSheet((body) => {
-      body.appendChild(zoomable(b.sprite));
+      body.appendChild(zoomable(b));
 
       const head = el("div", "dhead");
       const h = el("h2", "dtitle", L.name);

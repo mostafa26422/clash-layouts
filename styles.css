@@ -224,9 +224,10 @@ body.locked{overflow:hidden}
   aspect-ratio:16/10;touch-action:pan-y;margin-top:6px;
 }
 .zoomimg{
-  position:absolute;inset:0;background-repeat:no-repeat;
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;background-repeat:no-repeat;
   transition:transform .16s ease-out;transform-origin:center center;
-  will-change:transform;
+  will-change:transform;display:block;
 }
 .zoomer.is-zoomed .zoomimg{transition:none;cursor:grab}
 .zoomhint{
