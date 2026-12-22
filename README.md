@@ -88,7 +88,7 @@ If `armyLink` is empty the plan still shows the troops and spells as text, and n
 
 ## Adding a base
 
-1. Take a screenshot of the layout, crop it to 16:10 (for example 400×250) and add it to the end of `sprite.jpg`. The sheet is 6 pictures per row, so picture number 121 goes at column 1 of row 21. Keep the grid, or the pictures will line up wrong.
+1. Take a screenshot of the layout, crop it to 16:10 (for example 400×250) and add it to the end of `sprite.jpg`. The sheet is 6 pictures per row, so the next picture after 421 goes at column 4 of row 71 (row = ceil(index / 6)). Keep the grid, or the pictures will line up wrong.
 2. Update `sprite: { cols: 6, rows: N }` if you added a whole new row.
 3. Copy the layout link from the game (Share → Copy Link) and check that it opens the layout.
 4. Add one object to the `bases` list with the number of the new picture in `sprite`, both languages, and the tags it deserves.
@@ -122,7 +122,7 @@ This material is unofficial and is not endorsed by Supercell. For more informati
 
 **إضافة قاعدة:**
 1. خد صورة القاعدة من اللعبة (أو من موقع المصدر) وقصّها 16:10، مثلاً 400×250.
-2. ضيفها في آخر `sprite.jpg`. الصور بترتيب 6 في الصف، فالصورة رقم 121 تبقى أول واحدة في الصف 21.
+2. ضيفها في آخر `sprite.jpg`. الصور بترتيب 6 في الصف، فالصورة اللي بعد 421 تبقى رابع صورة في الصف 71.
 3. لو زوّدت صف جديد، عدّل `sprite: { cols: 6, rows: 22 }`.
 4. انسخ لينك التخطيط من اللعبة (مشاركة → نسخ الرابط) وجرّبه يفتح.
 5. ضيف كائن واحد في `bases` فيه: `id` فريد، `th`، `cat`، رقم الصورة في `sprite`، `link`، `creator`، `copies`، `tags`، وبعدين `en` و`ar` في كل واحد `name` و`desc` (و`beats` لو القاعدة حرب أو دوري).
